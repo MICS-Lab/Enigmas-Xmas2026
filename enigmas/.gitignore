@@ -5,3 +5,6 @@
 *.fdb_latexmk
 *.fls
 *.dat
+
+# PDFs are compiled by GitHub Actions
+*.pdf

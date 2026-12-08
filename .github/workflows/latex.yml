@@ -1,0 +1,63 @@
+name: Build and deploy site
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Each .tex is compiled with pdflatex, unless its first lines contain
+      # the magic comment "% !TEX program = lualatex".
+      - name: Compile enigmas
+        working-directory: enigmas
+        run: |
+          set -e
+          for f in *.tex; do
+            if head -n 5 "$f" | grep -qiE '^%[[:space:]]*!TEX[[:space:]]+program[[:space:]]*=[[:space:]]*lualatex'; then
+              engine=-lualatex
+            else
+              engine=-pdf
+            fi
+            echo "::group::$f ($engine)"
+            latexmk $engine -interaction=nonstopmode -halt-on-error "$f"
+            echo "::endgroup::"
+          done
+          latexmk -c
+
+      - name: Assemble site
+        run: |
+          mkdir _site
+          tar --exclude=.git --exclude=.github --exclude=_site \
+              --exclude=data.yaml --exclude=build.py \
+              --exclude='*.tex' --exclude='*.gitignore' \
+              -cf - . | tar -xf - -C _site
+          ls -R _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
