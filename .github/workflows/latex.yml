@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  pdfs:
     runs-on: ubuntu-latest
     container: texlive/texlive:latest
     steps:
@@ -37,23 +37,48 @@ jobs:
             latexmk $engine -interaction=nonstopmode -halt-on-error "$f"
             echo "::endgroup::"
           done
-          latexmk -c
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfs
+          path: enigmas/*.pdf
+
+  site:
+    needs: pdfs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate website from data.yaml and templates/
+        run: |
+          pip install pyyaml jinja2
+          python build.py
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pdfs
+          path: enigmas
 
       - name: Assemble site
         run: |
           mkdir _site
           tar --exclude=.git --exclude=.github --exclude=_site \
               --exclude=data.yaml --exclude=build.py \
-              --exclude='*.tex' --exclude='*.gitignore' \
+              --exclude=templates \
+              --exclude='*.tex' --exclude='.gitignore' --exclude='*.md' \
               -cf - . | tar -xf - -C _site
-          ls -R _site
+          find _site -type f | sort
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    needs: build
+    needs: site
     runs-on: ubuntu-latest
     environment:
       name: github-pages
