@@ -15,36 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pdfs:
-    runs-on: ubuntu-latest
-    container: texlive/texlive:latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # Each .tex is compiled with pdflatex, unless its first lines contain
-      # the magic comment "% !TEX program = lualatex".
-      - name: Compile enigmas
-        working-directory: enigmas
-        run: |
-          set -e
-          for f in *.tex; do
-            if head -n 5 "$f" | grep -qiE '^%[[:space:]]*!TEX[[:space:]]+program[[:space:]]*=[[:space:]]*lualatex'; then
-              engine=-lualatex
-            else
-              engine=-pdf
-            fi
-            echo "::group::$f ($engine)"
-            latexmk $engine -interaction=nonstopmode -halt-on-error "$f"
-            echo "::endgroup::"
-          done
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pdfs
-          path: enigmas/*.pdf
-
-  site:
-    needs: pdfs
+  # Website, QR code and printable-sheet source, from data.yaml + templates/
+  generate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,23 +25,38 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate website from data.yaml and templates/
+      - name: Run build.py
         run: |
-          pip install pyyaml jinja2
+          pip install pyyaml jinja2 segno
           python build.py
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated
+          path: .
+
+  # Enigma statements and printable sheet
+  pdfs:
+    needs: generate
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
       - uses: actions/download-artifact@v4
         with:
-          name: pdfs
-          path: enigmas
+          name: generated
+
+      - name: Compile PDFs
+        run: sh compile_pdfs.sh
 
       - name: Assemble site
         run: |
           mkdir _site
-          tar --exclude=.git --exclude=.github --exclude=_site \
-              --exclude=data.yaml --exclude=build.py \
-              --exclude=templates \
-              --exclude='*.tex' --exclude='.gitignore' --exclude='*.md' \
+          tar --exclude=_site \
+              --exclude=data.yaml --exclude=build.py --exclude=compile_pdfs.sh \
+              --exclude=templates --exclude='*.md' \
+              --exclude='*.tex' --exclude='*.aux' --exclude='*.log' \
+              --exclude='*.fls' --exclude='*.fdb_latexmk' --exclude='*.out' \
+              --exclude='*.dat' --exclude='*.gz' \
               -cf - . | tar -xf - -C _site
           find _site -type f | sort
 
@@ -78,7 +65,7 @@ jobs:
           path: _site
 
   deploy:
-    needs: site
+    needs: pdfs
     runs-on: ubuntu-latest
     environment:
       name: github-pages
