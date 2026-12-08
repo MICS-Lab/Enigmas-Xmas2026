@@ -38,6 +38,8 @@ for i, enigma in enumerate(data['enigmas']):
         # statement PDF, by default 01enigma.pdf, 02enigma.pdf, ...
         'pdf': enigma.get('pdf', f"{i+1:02d}enigma.pdf"),
     })
+    # PNG version, made by compile_pdfs.sh
+    enigmas[-1]['png'] = enigmas[-1]['pdf'].removesuffix('.pdf') + '.png'
 
 # Finish code: first 8 hex chars of the hash of all answers concatenated.
 # The page only stores the hash of that code.

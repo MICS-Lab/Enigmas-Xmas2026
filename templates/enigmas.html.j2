@@ -26,6 +26,10 @@
             color: green;
         }
 
+        .downloads {
+            display: flex;
+        }
+
         a {
             text-decoration: none;
             color: black;
@@ -48,7 +52,10 @@
         <div class="enigma">
             <h2>Enigma {{ loop.index }}</h2>
             <embed src="{{ enigma.pdf }}" width="600" height="450" type="application/pdf">
-            <a href="{{ enigma.pdf }}" download="{{ enigma.pdf }}">Download</a>
+            <div class="downloads">
+                <a href="{{ enigma.pdf }}" download="{{ enigma.pdf }}">Download PDF</a>
+                <a href="{{ enigma.png }}" download="{{ enigma.png }}">Download PNG</a>
+            </div>
         </div>
 {%- endfor %}
     </div>

@@ -45,8 +45,10 @@ jobs:
         with:
           name: generated
 
-      - name: Compile PDFs
-        run: sh compile_pdfs.sh
+      - name: Compile PDFs and PNGs
+        run: |
+          apt-get update && apt-get install -y --no-install-recommends poppler-utils
+          sh compile_pdfs.sh
 
       - name: Assemble site
         run: |
