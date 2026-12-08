@@ -1,57 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html.j2" %}
+{% set root = "../" %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Enigmas</title>
-    <style>
-        body {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+{% block title %}MICS Lab - Xmas 2026 - Enigmas{% endblock %}
 
-        h1 {
-            color: red;
-        }
+{% block nav %}<a href="../">Submit your answers</a>{% endblock %}
 
-        .enigma {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        h2 {
-            width: 100%;
-            color: green;
-        }
-
-        .downloads {
-            display: flex;
-        }
-
-        a {
-            text-decoration: none;
-            color: black;
-            background-color: dimgray;
-            border-radius: 10px;
-            padding: 5px;
-            margin: 3px;
-        }
-
-        a:hover {
-            color: whitesmoke;
-        }
-    </style>
-</head>
-
-<body>
-    <h1>Enigmas</h1>
-    <a href="../">Submit your answers</a>
-    <div class="enigmas">
+{% block main %}
 {%- for enigma in enigmas %}
-        <div class="enigma">
-            <h2>Enigma {{ loop.index }}</h2>
+        <div class="enigma statement">
+            <div class="title">
+                <h4>Enigma {{ loop.index }}:</h4>
+                <p>{{ enigma.description }}</p>
+            </div>
             <embed src="{{ enigma.pdf }}" width="600" height="450" type="application/pdf">
             <div class="downloads">
                 <a href="{{ enigma.pdf }}" download="{{ enigma.pdf }}">Download PDF</a>
@@ -59,8 +19,4 @@
             </div>
         </div>
 {%- endfor %}
-    </div>
-
-</body>
-
-</html>
+{% endblock %}

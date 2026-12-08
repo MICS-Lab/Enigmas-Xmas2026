@@ -1,0 +1,32 @@
+{#- Shared layout of the website pages.
+    Pages set `root` (path to the site root: "" or "../") and fill the blocks. -#}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--Let browser know website is optimized for mobile-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- others -->
+    <meta charset="utf-8" />
+    <title>{% block title %}MICS Lab - Xmas 2026{% endblock %}</title>
+    <meta name="description" content="Enigmas for the MICS 2026 Xmas event">
+    <meta name="author" content="Paul Dubois">
+    <link rel="stylesheet" type="text/css" href="{{ root }}styles.css">
+</head>
+
+<body>
+    <header>
+        <h3>MICS Lab</h3>
+        <h1>X-Mas 2026</h1>
+        <h2>Enigmas Race !</h2>
+        <h3>{% block nav %}{% endblock %}</h3>
+    </header>
+    <main>
+{% block main %}{% endblock %}
+    </main>
+    <footer>
+        <p>© 2026 MICS Lab</p>
+    </footer>
+</body>
+{% block scripts %}{% endblock %}
+</html>
