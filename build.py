@@ -3,7 +3,8 @@
 Outputs:
     index.html, script.js, enigmas/index.html                    (website)
     qrcode.svg, qrcode.png                                       (QR code of the website)
-    print/MICS-XmasEvent-Codes.tex                               (printable sheet, see compile_pdfs.sh)
+    print/MICS-XmasEvent-Codes.tex                               (printable QR sheet, see compile_pdfs.sh)
+    print/MICS-XmasEvent-Enigmas.tex                             (all enigmas in one PDF, see compile_pdfs.sh)
 """
 import hashlib
 import os
@@ -81,3 +82,4 @@ tex_env = Environment(
 )
 os.makedirs("print", exist_ok=True)
 write("print/MICS-XmasEvent-Codes.tex", tex_env.get_template("codes.tex.j2").render(context))
+write("print/MICS-XmasEvent-Enigmas.tex", tex_env.get_template("all_enigmas.tex.j2").render(context))
