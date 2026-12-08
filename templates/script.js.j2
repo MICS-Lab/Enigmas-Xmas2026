@@ -1,0 +1,21 @@
+{% for enigma in enigmas -%}
+function checkPassword{{ loop.index0 }}() {
+  var password = document.getElementById("password{{ loop.index0 }}").value;
+  var sha_password = SHA256(password.replace(/ /g, ''));
+  if (
+    sha_password ==
+    "{{ enigma.hash }}"
+  ) {
+    document.getElementById("enigma{{ loop.index0 }}-check").style = "display: block";
+    document.getElementById("enigma{{ loop.index0 }}-no-check").style = "display: none";
+  } else {
+    document.getElementById("enigma{{ loop.index0 }}-no-check").style = "display: block";
+    document.getElementById("enigma{{ loop.index0 }}-check").style = "display: none";
+    document.getElementById("password{{ loop.index0 }}").value = "";
+  }
+  final_code();
+}
+
+checkPassword{{ loop.index0 }}();
+
+{% endfor %}

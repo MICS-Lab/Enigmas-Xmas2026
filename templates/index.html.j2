@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <!--Let browser know website is optimized for mobile-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- others -->
+    <meta charset="utf-8" />
+    <title>MICS Lab - Xmas 2026</title>
+    <meta name="description" content="Enigmas for the MICS 2026 Xmas event">
+    <meta name="author" content="Paul Dubois">
+    <link rel="stylesheet" type="text/css" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <h3>MICS Lab</h3>
+        <h1>X-Mas 2026</h1>
+        <h2>Enigmas Race !</h2>
+        <h3><a href="enigmas">Enigmas Statements</a></h3>
+    </header>
+    <main>
+{%- for enigma in enigmas %}
+        <div class="enigma" id="enigma{{ loop.index0 }}">
+            <div class="title">
+                <h4>Enigma {{ loop.index }}:</h4>
+                <p>{{ enigma.description }}</p>
+            </div>
+            <div class="input">
+                <label for="password{{ loop.index0 }}">Answer:</label>
+                <input type="password{{ loop.index0 }}" id="password{{ loop.index0 }}" name="password{{ loop.index0 }}" />
+                <button type="button" onclick="checkPassword{{ loop.index0 }}()">Submit</button>
+            </div>
+            <div class="status">
+                <img src="checked.svg" class="finished" id="enigma{{ loop.index0 }}-check">
+                <img src="not_checked.svg" class="not-finished" id="enigma{{ loop.index0 }}-no-check">
+            </div>
+        </div>
+{% endfor %}
+        <p id="finish-code"></p>
+
+    </main>
+    <footer>
+        <p>© 2026 MICS Lab</p>
+    </footer>
+</body>
+<script src="hash.js"></script>
+<script src="finish_script.js"></script>
+<script src="script.js"></script>
+
+</html>
