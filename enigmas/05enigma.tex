@@ -1,0 +1,136 @@
+% !TEX program = lualatex
+\documentclass[a4paper, top=10mm]{article}
+%for writing from the top
+\usepackage{fullpage}
+%for math
+\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+%for images
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+%for color
+\usepackage{xcolor}
+%for title
+\title{\textbf{\huge{Inequality on Divisor Sums}}}
+\author{Enigma 5}
+\date{14\textsuperscript{th} December 2026}
+
+\newtheorem*{hint}{Hint}
+
+\addtolength{\voffset}{-2cm}
+\addtolength{\textheight}{5cm}
+
+
+
+% Generate the exact divisor sums using a sieve.
+\directlua{
+local N = 20000
+local s = {}
+for n = 1, N do s[n] = 0 end
+
+for d = 1, N do
+for n = d, N, d do
+s[n] = s[n] + d
+end
+end
+
+local f = assert(io.open("robin-data.dat", "w"))
+for n = 1, N do
+f:write(n, " ", s[n]/n, "\string\n")
+end
+f:close()
+}
+
+
+\begin{document}
+	\maketitle
+	
+	In 1984 Guy Robin (French mathematician) showed that the Riemann hypothesis is equivalent to the following inequality about divisor sums:
+	If $\sigma: \mathbb{N} \to \mathbb{N}$ is the divisor sum function
+	\[
+	\sigma(n)=\sum_{d\mid n}d
+	%\quad n \in \mathbb{N}
+	\]
+	Then for $n > 5040$,
+	\[
+	\sigma(n)<e^\gamma n\ln\ln n
+	\]
+	where $\gamma$ is the Euler--Mascheroni constant (approximately $0.57721$).
+	
+	\vspace{1cm}
+	
+	It is easy to compute
+	\[
+	\sigma(6) = 12 \ (= 6 + 3 + 2 + 1)
+	\]
+	What is the Robin bound for $6$, $R(6)$?
+	(round to $10^{-2}$)
+	
+	\vspace{1cm}
+	
+	\underline{Remark:} $6 \leq 5040$, so $\sigma(6) \geq  R(6)$ does not break the mathematics.
+
+	\vspace{2cm}
+	
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=15cm,
+			height=10cm,
+			xmin=1, xmax=20000,
+			ymin=1, ymax=4.8,
+			xlabel={$n$},
+			ylabel={Normalized divisor sum},
+			grid=major,
+			legend pos=north east,
+			]
+			
+			% Actual discrete sequence sigma(n)/n
+			\addplot[
+			only marks,
+			mark=*,
+			mark size=0.25pt,
+			blue!65,
+			]
+			table[
+			x index=0,
+			y index=1
+			]{robin-data.dat};
+			\addlegendentry{$\sigma(n)/n$}
+			
+			% Robin's upper bound
+			\addplot[
+			domain=3:20000,
+			samples=300,
+			very thick,
+			red,
+			]
+			{1.7810724179901979*ln(ln(x))};
+			\addlegendentry{$e^\gamma\log\log n$}
+			
+			% Threshold n = 5040
+			\draw[
+			densely dashed,
+			thick,
+			black
+			]
+			(axis cs:5040,0) -- (axis cs:5040,4.8);
+			
+		\end{axis}
+	\end{tikzpicture}
+	
+	\vspace{1cm}
+	
+	\underline{Remark:} This bound was proven to be equivalent to the Riemann Hypothesis.
+	It is now a corollary proved.
+	
+	% Answer: 6.23
+
+	% This file is meant to be compiled with lualatex:
+	% $ lualatex 05enigma.tex
+	
+\end{document}
