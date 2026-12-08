@@ -1,0 +1,11 @@
+enigmas:
+  - answer: 15531759
+    description: Lean Proof of the Riemann Hypothesis
+  - answer: 3.29
+    description: PNT Error
+  - answer: 5.13
+    description: Li Error
+  - answer: 5.08
+    description: PNT-AP Error
+  - answer: 6.23
+    description: Inequality on Divisor Sums
