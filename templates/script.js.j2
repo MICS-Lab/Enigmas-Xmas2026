@@ -1,3 +1,12 @@
+// solved[i] is true once enigma i has been answered correctly
+var solved = [{% for enigma in enigmas %}false{{ ", " if not loop.last }}{% endfor %}];
+
+function congratulate() {
+  document.getElementById("congrats").innerHTML = solved.every(Boolean)
+    ? "🎉 Congratulations! You solved all the enigmas! 🎉"
+    : "";
+}
+
 {% for enigma in enigmas -%}
 function checkPassword{{ loop.index0 }}() {
   var password = document.getElementById("password{{ loop.index0 }}").value;
@@ -6,14 +15,16 @@ function checkPassword{{ loop.index0 }}() {
     sha_password ==
     "{{ enigma.hash }}"
   ) {
+    solved[{{ loop.index0 }}] = true;
     document.getElementById("enigma{{ loop.index0 }}-check").style = "display: block";
     document.getElementById("enigma{{ loop.index0 }}-no-check").style = "display: none";
   } else {
+    solved[{{ loop.index0 }}] = false;
     document.getElementById("enigma{{ loop.index0 }}-no-check").style = "display: block";
     document.getElementById("enigma{{ loop.index0 }}-check").style = "display: none";
     document.getElementById("password{{ loop.index0 }}").value = "";
   }
-  final_code();
+  congratulate();
 }
 
 checkPassword{{ loop.index0 }}();

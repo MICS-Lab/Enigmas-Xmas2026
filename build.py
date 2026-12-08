@@ -1,7 +1,7 @@
 """Generate the website from data.yaml and the Jinja2 templates in templates/.
 
 Outputs:
-    index.html, script.js, finish_script.js, enigmas/index.html  (website)
+    index.html, script.js, enigmas/index.html                    (website)
     qrcode.svg, qrcode.png                                       (QR code of the website)
     print/MICS-XmasEvent-Codes.tex                               (printable sheet, see compile_pdfs.sh)
 """
@@ -41,12 +41,7 @@ for i, enigma in enumerate(data['enigmas']):
     # PNG version, made by compile_pdfs.sh
     enigmas[-1]['png'] = enigmas[-1]['pdf'].removesuffix('.pdf') + '.png'
 
-# Finish code: first 8 hex chars of the hash of all answers concatenated.
-# The page only stores the hash of that code.
-finish_code = sha256(''.join(clean(e['answer']) for e in data['enigmas']))[:8].upper()
-final_hash = sha256(finish_code)
-
-context = {'url': data['url'], 'enigmas': enigmas, 'final_hash': final_hash}
+context = {'url': data['url'], 'enigmas': enigmas}
 
 
 ################################ website ################################
@@ -59,7 +54,6 @@ env = Environment(
 outputs = {
     "index.html.j2": "index.html",
     "script.js.j2": "script.js",
-    "finish_script.js.j2": "finish_script.js",
     "enigmas.html.j2": "enigmas/index.html",
 }
 for template, output in outputs.items():
