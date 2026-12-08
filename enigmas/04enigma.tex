@@ -1,0 +1,201 @@
+\documentclass[a4paper, top=10mm]{article}
+%for writing from the top
+\usepackage{fullpage}
+%for math
+\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+%for images
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+%for color
+\usepackage{xcolor}
+%for title
+\title{\textbf{\huge{PNT-AP Error}}}
+\author{Enigma 4}
+\date{14\textsuperscript{th} December 2026}
+
+\newtheorem*{hint}{Hint}
+
+\addtolength{\voffset}{-2cm}
+\addtolength{\textheight}{5cm}
+
+
+\begin{document}
+	\maketitle
+	
+	The Prime Number Theorem for Arithmetic Progressions (PNT-AP) states that for fixed $q$ and $\gcd(a,q)=1$, counting primes $\equiv a \mod q$
+	\[
+	\pi(x;q,a) = \#\{p\leq x:p\equiv a\pmod q\}.
+	\]
+	can be approximated via
+	\[
+	\pi(x;q,a)\sim \frac{\operatorname{Li}(x)}{\varphi(q)}
+	\]
+	with $\varphi(q)$ the Euler's totient function
+	\[
+		\varphi(q) = \left| \{1\leq a\leq q \ |\ \gcd(a,q)=1\} \right|.
+	\]
+	This means that primes are asymptotically equally distributed among classes.
+	\\\\\\
+	What is the error made by this approximation at $x = 100$ for $q=4$, $a=1$, and $q=4$, $a=3$?
+	(add and round to $10^{-2}$)	
+	
+	\vspace{2cm}
+	
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=15cm,
+			height=10cm,
+			xmin=2, xmax=99,
+			ymin=0, ymax=18,
+			axis lines=left,
+			xlabel={$x$},
+			ylabel={Number of primes},
+			grid=major,
+			clip=false,
+			]
+
+			% Logarithmic integral divided by phi(4)=2
+			\addplot[
+			black!75!black,
+			very thick,
+			smooth,
+			] coordinates {
+				(2,0)
+				(4,0.9612)
+				(6,1.5885)
+				(8,2.1043)
+				(10,2.5602)
+				(12,2.9777)
+				(14,3.3678)
+				(16,3.7373)
+				(18,4.0904)
+				(20,4.4301)
+				(22,4.7586)
+				(24,5.0776)
+				(26,5.3883)
+				(28,5.6917)
+				(30,5.9887)
+				(32,6.2800)
+				(34,6.5660)
+				(36,6.8473)
+				(38,7.1242)
+				(40,7.3972)
+				(42,7.6665)
+				(44,7.9324)
+				(46,8.1951)
+				(48,8.4548)
+				(50,8.7118)
+				(52,8.9661)
+				(54,9.2180)
+				(56,9.4675)
+				(58,9.7149)
+				(60,9.9601)
+				(62,10.2034)
+				(64,10.4448)
+				(66,10.6843)
+				(68,10.9221)
+				(70,11.1583)
+				(72,11.3929)
+				(74,11.6260)
+				(76,11.8576)
+				(78,12.0878)
+				(80,12.3167)
+				(82,12.5443)
+				(84,12.7706)
+				(86,12.9957)
+				(88,13.2196)
+				(90,13.4424)
+				(92,13.6641)
+				(94,13.8847)
+				(96,14.1043)
+				(98,14.3229)
+				(100,14.5405)
+			};
+			\addlegendentry{$\displaystyle\nicefrac{\operatorname{Li}(x)}{\varphi(4)}$}
+			
+			% Actual prime-counting function pi(x;4,1)
+			\addplot[
+			red!75!black,
+			very thick,
+			] coordinates {
+				(2,0)
+				(5,0)  (5,1)
+				(13,1) (13,2)
+				(17,2) (17,3)
+				(29,3) (29,4)
+				(37,4) (37,5)
+				(41,5) (41,6)
+				(53,6) (53,7)
+				(61,7) (61,8)
+				(73,8) (73,9)
+				(89,9) (89,10)
+				(97,10) (97,11)
+				(100,11)
+			};
+			\addlegendentry{$\pi(x;4,1)$}
+			
+			% pi(x; 4, 3)
+			\addplot[
+			const plot,
+			very thick,
+			red
+			] coordinates {
+				(2,0)
+				(3,0)  (3,1)
+				(7,1)  (7,2)
+				(11,2) (11,3)
+				(19,3) (19,4)
+				(23,4) (23,5)
+				(31,5) (31,6)
+				(43,6) (43,7)
+				(47,7) (47,8)
+				(59,8) (59,9)
+				(67,9) (67,10)
+				(71,10) (71,11)
+				(79,11) (79,12)
+				(83,12) (83,13)
+				(100,13)
+			};
+			\addlegendentry{$\pi(x;4,3)$}
+			
+		\end{axis}
+	\end{tikzpicture}
+	
+	\vspace{1cm}
+	
+	Under the Generalized Riemann Hypothesis, for $\gcd(a,q) = 1$, we have:
+	\[
+	\boxed{
+		\pi(x;q,a)
+		=
+		\frac{\operatorname{Li}(x)}{\varphi(q)}
+		+
+		O\left(\sqrt{x}\log x\right).
+	}
+	\]
+
+	% Answer:
+	% \varphi(4) = 2 so:
+	% \pi(x;4,1) \sim \frac{\operatorname{Li}(x)}{2}
+	
+	% \pi(100;4,1) = 11
+	% (5,13,17,29,37,41,53,61,73,89,97)
+	% 
+	% \frac{\operatorname{Li}(100)}{\varphi(4)} = \frac{29.0810}{2} = ~14.5405
+	% Error: ~14.5405 - 11 = ~3.5405
+	
+	% \pi(100;4,3) = 13
+	% (3,7,11,19,23,31,43,47,59,67,71,79,83)
+	% 
+	% \frac{\operatorname{Li}(100)}{\varphi(4)} = ~14.5405
+	% Error: ~14.5405 - 13 = ~1.5405
+	
+	% total: ~3.5405 + ~1.5405 = ~5.081
+	
+\end{document}
