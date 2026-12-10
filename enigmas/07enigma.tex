@@ -1,0 +1,126 @@
+% !TEX program = lualatex
+\documentclass[a4paper, top=10mm]{article}
+%for writing from the top
+\usepackage{fullpage}
+%for math
+\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+%for images
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+%for color
+\usepackage{xcolor}
+%for title
+\title{\textbf{\huge{Riemann--Siegel Theta Function}}}
+\author{Enigma 7}
+\date{14\textsuperscript{th} December 2026}
+
+\newtheorem*{hint}{Hint}
+
+\addtolength{\voffset}{-2cm}
+\addtolength{\textheight}{5cm}
+
+\directlua{dofile("07zeta-data.lua")}   % writes zeta-data.dat
+
+
+\begin{document}
+	\maketitle
+
+	The gamma function $\Gamma: \mathbb{C}^+ \to \mathbb{C}$ is defined as $\Gamma(s) = \int_0^\infty x^{s-1} e^{-x}\, dx$  for $\Re (s) > 0$.
+	
+	The Riemann--Siegel theta function $\theta: \mathbb{R} \to \mathbb{R}$ is defined by
+	$$
+	\theta(t) = \arg \Gamma\left(\frac14 + \frac{it}{2}\right) - \frac{t}{2} \log \pi.
+	$$
+	
+	Hardy's $Z$-function $Z: \mathbb{R} \to \mathbb{R}$ is
+	$$ 	Z(t) = e^{i\theta(t)}\, \zeta\left(\frac12 + it\right). $$
+	
+	The factor $e^{i\theta(t)}$ exactly cancels the phase of $\zeta$ on the critical line: $Z(t)$ is \emph{real}, and $|Z(t)| = |\zeta(\frac12 + it)|$.
+	
+	Hence, the zeros of $\zeta$ on the critical line are the points where $Z$ changes sign.
+	These non-trivial zeros are computed numerically.
+
+	\vspace{0.3cm}
+	
+	Using Stirling's formula for $\Gamma$:
+	$$
+	\theta(t) \approx \frac{t}{2} \log\left(\frac{t}{2\pi}\right) - \frac{t}{2} - \frac{\pi}{8} + \frac{1}{48t}
+	$$
+
+	The Riemann--Siegel formula computes $Z$ as
+	$$
+	Z(t) = 2 \sum_{n=1}^{M} \frac{\cos\left(\theta(t) - t \log n\right)}{\sqrt{n}} + R(t),
+	\qquad M = \left\lfloor \sqrt{\frac{t}{2\pi}} \right\rfloor,
+	$$
+	where the remainder $R(t)$ is small (ignore it for this question).
+	\\
+	You are given $\zeta\left(\frac12\right) \approx -1.46$.
+	
+	\vspace{0.5cm}
+	
+	Let $A = Z(0)$ and $B = Z(2\pi e)$.
+	Compute $A \times B$ (round to $10^{-2}$).
+	
+	\vspace{0.5cm}
+	
+	\underline{Hint:} Use the definition of $Z$ for $A$, and Riemann--Siegel formula for $B$.
+	
+	\vspace{0.5cm}
+
+	\begin{center}
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=15cm,
+			height=8cm,
+			xmin=0, xmax=50,
+			ymin=-4.5, ymax=4.5,
+			xlabel={$t$},
+			ylabel={$Z(t)$},
+			grid=major,
+			axis lines=middle,
+			legend style={at={(0.5,-0.08)}, anchor=north, legend columns=2, column sep=1em},
+			clip=false,
+			]
+			
+			% Z(t), computed by 07zeta-data.lua
+			\addplot[
+			blue!75!black,
+			very thick,
+			no marks,
+			] table[x index=0, y index=1]{zeta-data.dat};
+			\addlegendentry{$Z(t)$}
+			
+			% zeros of zeta on the critical line = sign changes of Z
+			\addplot[
+			only marks,
+			mark=*,
+			mark size=2pt,
+			red!75!black,
+			] coordinates {
+				(14.1347,0) (21.0220,0) (25.0109,0) (30.4249,0) (32.9351,0)
+				(37.5862,0) (40.9187,0) (43.3271,0) (48.0052,0) (49.7738,0)
+			};
+			\addlegendentry{zeros of $\zeta(\frac12 + it)$}
+			
+		\end{axis}
+	\end{tikzpicture}
+	\end{center}
+	
+	The fact that $A$ and $B$ have opposite sign implies that there is at least one non-trivial zero with imaginary part in $\left] 0,2\pi e \right[ \approx \left] 0,17.08 \right[$.
+	
+	As a matter of fact, there is one zero, with imaginary part $\approx 14.1347$.
+	
+	% Answer:
+	% t = 2\pi e, so t / 2\pi = e and \log(t / 2\pi) = 1.
+	% \theta(2\pi e) = ~ \pi e - \pi e - \pi/8 + \frac{1}{96\pi e} = ~ -\pi/8
+	% \sqrt{e} = ~1.65, so M = 1
+	% B = Z(2\pi e) = ~2\cos(-\pi/8) = ~2*0.923879 = ~ 1.847758
+	% A = Z(0) = \zeta(1/2) = ~-1.46
+	% A*B = ~-2.70
+
+\end{document}

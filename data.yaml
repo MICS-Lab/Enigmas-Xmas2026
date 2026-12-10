@@ -13,3 +13,5 @@ enigmas:
     description: Inequality on Divisor Sums
   - answer: 9.42
     description: Riemann-von Mangoldt Formula
+  - answer: -2.7
+    description: Riemann-Siegel Theta Function
