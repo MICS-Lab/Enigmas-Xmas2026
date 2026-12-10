@@ -8,6 +8,7 @@ Outputs:
 """
 import hashlib
 import os
+import re
 
 import segno
 import yaml
@@ -19,7 +20,29 @@ def sha256(text):
 
 
 def clean(answer):
-    return str(answer).replace(' ', '')
+    """Normalize an answer before hashing.
+
+    Must match normalize() in templates/script.js.j2, which does the same to
+    what players type. Spaces are removed, and numbers are written in one
+    canonical form, so that -2.7, -2.70, -2,70, +3.29 or 007 are accepted:
+    comma or dot as decimal separator, any kind of dash as minus sign,
+    any kind of space removed, no leading '+', no leading zeros, no trailing
+    zeros after the decimal point.
+    """
+    # spaces: normal, tab, no-break (U+00A0), thin (U+2009), narrow no-break (U+202F)
+    s = re.sub('[ \t\u00a0\u2009\u202f]', '', str(answer))
+    # dashes: hyphen to horizontal bar (U+2010-2015), minus (U+2212),
+    # small (U+FE63) and full-width (U+FF0D) hyphen-minus
+    s = re.sub('[\u2010-\u2015\u2212\ufe63\uff0d]', '-', s)
+    m = re.fullmatch(r'([+-]?)([0-9]*)(?:[.,]([0-9]*))?', s)
+    if m and re.search(r'[0-9]', s):
+        sign, integer, fraction = m.group(1), m.group(2), m.group(3) or ''
+        integer = integer.lstrip('0') or '0'
+        fraction = fraction.rstrip('0')
+        s = integer + ('.' + fraction if fraction else '')
+        if sign == '-' and s != '0':
+            s = '-' + s
+    return s
 
 
 def write(path, content):

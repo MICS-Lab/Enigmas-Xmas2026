@@ -7,10 +7,32 @@ function congratulate() {
     : "";
 }
 
+// Normalize an answer before hashing. Must match clean() in build.py.
+// Removes spaces, and writes numbers in one canonical form, so that
+// -2.7, -2.70, -2,70, +3.29 or 007 are accepted.
+function normalize(answer) {
+  // spaces: normal, tab, no-break (U+00A0), thin (U+2009), narrow no-break (U+202F)
+  var s = answer.replace(/[ \t\u00a0\u2009\u202f]/g, "");
+  // dashes: hyphen to horizontal bar (U+2010-2015), minus (U+2212),
+  // small (U+FE63) and full-width (U+FF0D) hyphen-minus
+  s = s.replace(/[\u2010-\u2015\u2212\ufe63\uff0d]/g, "-");
+  var m = s.match(/^([+-]?)([0-9]*)(?:[.,]([0-9]*))?$/);
+  if (m && /[0-9]/.test(s)) {
+    var sign = m[1];
+    var integer = m[2].replace(/^0+/, "") || "0";
+    var fraction = (m[3] || "").replace(/0+$/, "");
+    s = integer + (fraction ? "." + fraction : "");
+    if (sign == "-" && s != "0") {
+      s = "-" + s;
+    }
+  }
+  return s;
+}
+
 {% for enigma in enigmas -%}
 function checkPassword{{ loop.index0 }}() {
   var password = document.getElementById("password{{ loop.index0 }}").value;
-  var sha_password = SHA256(password.replace(/ /g, ''));
+  var sha_password = SHA256(normalize(password));
   if (
     sha_password ==
     "{{ enigma.hash }}"

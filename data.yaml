@@ -15,5 +15,5 @@ enigmas:
     description: Riemann-von Mangoldt Formula
   - answer: -2.7
     description: Riemann-Siegel Theta Function
-  - answer: "-0.3"
+  - answer: -0.3
     description: Primes and Zeros
