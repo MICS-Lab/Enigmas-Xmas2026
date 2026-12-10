@@ -1,0 +1,134 @@
+\documentclass[a4paper, top=10mm]{article}
+%for writing from the top
+\usepackage{fullpage}
+%for math
+\usepackage{amsmath}
+\usepackage{mathrsfs}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+%for images
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+%for color
+\usepackage{xcolor}
+%for title
+\title{\textbf{\huge{Riemann-von Mangoldt formula}}}
+\author{Enigma 6}
+\date{14\textsuperscript{th} December 2026}
+
+\newtheorem*{hint}{Hint}
+
+\addtolength{\voffset}{-2cm}
+\addtolength{\textheight}{5cm}
+
+\begin{document}
+	\maketitle
+	
+	Let $N(T)$ denote the number of non-trivial zeros $\rho = \beta + i\gamma$ of the Riemann zeta function satisfying $ 0 < \gamma \leq T$ counted with multiplicity.
+	
+	The Riemann-von Mangoldt formula states that
+	$$
+	N(T)=
+	\frac{T}{2\pi}\log\left(\frac{T}{2\pi}\right)
+	- \frac{T}{2\pi}
+	+ \frac{7}{8}
+	+ \frac{1}{\pi}\arg\zeta\left(\frac12+iT\right)
+	+ O\left(\frac{1}{T}\right).
+	$$
+	
+	The most important part is the main term:
+	$$ N(T) \sim \frac{T}{2\pi}\log\left(\frac{T}{2\pi}\right)$$
+	
+	\vspace{0.5cm}
+	
+	Ignoring the last two terms (the argument of $\zeta$ and the error term),
+	what value does the formula give for $N(T)$ at $T = 50$?
+	(round to $10^{-2}$)
+	
+	\vspace{2cm}
+	
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=15cm,
+			height=9cm,
+			xmin=0, xmax=60,
+			ymin=0, ymax=22,
+			axis lines=left,
+			xlabel={$T$},
+			ylabel={Number of zeros},
+			grid=major,
+			legend pos=north west,
+			legend cell align=left,
+			clip=false,
+			]
+			
+			% Riemann-von Mangoldt formula without the arg and O terms
+			\addplot[
+			blue!75!black,
+			very thick,
+			domain=10:60,
+			samples=200,
+			] {x/(2*pi)*ln(x/(2*pi)) - x/(2*pi) + 7/8};
+			\addlegendentry{$\frac{T}{2\pi}\log\frac{T}{2\pi} - \frac{T}{2\pi} + \frac78$}
+			
+%			% Main term only
+%			\addplot[
+%			gray,
+%			thick,
+%			densely dashed,
+%			domain=2*pi:60,
+%			samples=200,
+%			] {x/(2*pi)*ln(x/(2*pi))};
+%			\addlegendentry{$\frac{T}{2\pi}\log\frac{T}{2\pi}$}
+			
+			% Actual zero-counting function N(T)
+			% (heights of the first 13 zeros, from LMFDB / mpmath.zetazero)
+			\addplot[
+			red!75!black,
+			very thick,
+			const plot,
+			] coordinates {
+				(0,0)
+				(14.13,1) (21.02,2) (25.01,3) (30.42,4)
+				(32.94,5) (37.59,6) (40.92,7) (43.33,8)
+				(48.01,9) (49.77,10) (52.97,11) (56.45,12)
+				(59.35,13) (60,13)
+			};
+			\addlegendentry{$N(T)$}
+			
+		\end{axis}
+	\end{tikzpicture}
+	
+	\vspace{1cm}
+	
+	Note the parallel between two counting functions in analytic number theory:\\\\
+	\textbf{\textit{Prime numbers:}}
+	\begin{itemize}
+		\item $\pi(x)$ counts primes up to $x$
+		\item $\pi(x) \sim \nicefrac{x}{\log x}$
+		\item \textit{Primes become less dense}
+	\end{itemize}
+	\textbf{\textit{Zeta zeros:}}
+	\begin{itemize}
+		\item $N(T)$ counts zeros up to height $T$
+		\item $N(T) \sim T \log T$
+		\item \textit{Zeros become more dense}
+	\end{itemize}
+	
+	% Answer:
+	% Full formula without the arg and O terms:
+	% N(T) = ~\frac{T}{2\pi} \log\left( \frac{T}{2\pi} \right) - \frac{T}{2\pi} + \frac{7}{8}
+	% \frac{50}{2\pi} = ~7.9577
+	% \log(7.9577) = ~2.0741
+	% main term: 7.9577 x 2.0741 = ~16.5055
+	% 16.5055 - 7.9577 + 0.875 = ~9.4228
+	% answer: ~9.42
+	%
+	% (true value: N(50) = 10, the zeros with 0 < \gamma <= 50 are at
+	%  \gamma ~ 14.13, 21.02, 25.01, 30.42, 32.94, 37.59, 40.92, 43.33, 48.01, 49.77;
+	%  the missing ~0.58 is the \frac{1}{\pi}\arg\zeta term)
+	
+\end{document}
