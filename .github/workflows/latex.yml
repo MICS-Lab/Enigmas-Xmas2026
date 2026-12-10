@@ -58,7 +58,7 @@ jobs:
               --exclude=templates --exclude='*.md' \
               --exclude='*.tex' --exclude='*.aux' --exclude='*.log' \
               --exclude='*.fls' --exclude='*.fdb_latexmk' --exclude='*.out' \
-              --exclude='*.dat' --exclude='*.gz' \
+              --exclude='*.dat' --exclude='*.gz' --exclude='*.lua' \
               -cf - . | tar -xf - -C _site
           find _site -type f | sort
 

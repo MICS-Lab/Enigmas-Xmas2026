@@ -25,27 +25,7 @@
 \addtolength{\voffset}{-2cm}
 \addtolength{\textheight}{5cm}
 
-
-
-% Generate the exact divisor sums using a sieve.
-\directlua{
-local N = 20000
-local s = {}
-for n = 1, N do s[n] = 0 end
-
-for d = 1, N do
-for n = d, N, d do
-s[n] = s[n] + d
-end
-end
-
-local f = assert(io.open("robin-data.dat", "w"))
-for n = 1, N do
-f:write(n, " ", s[n]/n, "\string\n")
-end
-f:close()
-}
-
+\directlua{dofile("05robin-data.lua")}   % writes robin-data.dat
 
 \begin{document}
 	\maketitle
